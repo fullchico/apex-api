@@ -2,26 +2,56 @@
 
 ## Sobre o Projeto
 
-Este é um projeto de API REST construído com FastAPI em Python. O objetivo é fornecer endpoints para gerenciamento de recursos.
+API REST para gestão de Ordens de Serviço Automotivo construída com FastAPI e PostgreSQL.
 
 ## Stack Tecnológica
 
 - **Linguagem**: Python 3.10+
 - **Framework**: FastAPI
 - **Servidor**: Uvicorn
-- **Validação**: Pydantic
-- **Variáveis de ambiente**: python-dotenv
+- **ORM**: SQLAlchemy 2.0
+- **Banco de Dados**: PostgreSQL 15
+- **Validação**: Pydantic v2
+- **Configuração**: pydantic-settings
+- **SQL Nativo**: psycopg2
 
 ## Estrutura do Projeto
 
 ```
 apex-api/
-├── main.py              # Aplicação principal e controllers
-├── requirements.txt     # Dependências do projeto
-├── .env                 # Variáveis de ambiente (não versionado)
-├── .env.example         # Template de variáveis de ambiente
-└── README.md            # Documentação do projeto
+├── app/
+│   ├── __init__.py
+│   ├── main.py                  # FastAPI app + endpoints
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── config.py            # Settings (pydantic-settings)
+│   │   └── database.py          # Conexões ORM + Raw SQL
+│   ├── models/
+│   │   ├── __init__.py
+│   │   └── ordem_servico.py     # SQLAlchemy models
+│   ├── schemas/
+│   │   ├── __init__.py
+│   │   └── ordem_servico.py     # Pydantic schemas
+│   └── repositories/
+│       ├── __init__.py
+│       └── ordem_servico_repo.py # Métodos híbridos ORM + SQL
+├── requirements.txt
+├── .env
+├── .env.example
+├── .cursorrules
+└── README.md
 ```
+
+## Banco de Dados
+
+- **Schema**: os_schema
+- **Tabelas**: empresa, funcionario, cliente, veiculo, ordem_servico, item_os, servico_os, financeiro_os, garantia_os
+
+## Arquitetura
+
+**Abordagem Híbrida:**
+- **SQLAlchemy ORM**: CRUD simples (create, read, update, delete)
+- **SQL Nativo (psycopg2)**: Queries complexas (JOINs, agregações, relatórios)
 
 ## Padrões e Convenções
 
@@ -33,6 +63,21 @@ apex-api/
 - Preferir f-strings para formatação de strings
 - Usar snake_case para variáveis e funções
 - Usar PascalCase para classes
+- Docstrings em todas as classes e funções públicas
+
+### SQLAlchemy
+
+- Usar Mapped e mapped_column (SQLAlchemy 2.0)
+- Definir __table_args__ = {'schema': 'os_schema'}
+- ForeignKeys com schema completo (ex: 'os_schema.cliente.id_cliente')
+- Relationships com back_populates
+
+### SQL Nativo
+
+- SEMPRE usar parametrização (%s), NUNCA f-strings
+- Usar RealDictCursor para retornar dicts
+- Fechar cursor após uso
+- Commit explícito após writes, rollback em exceções
 
 ### API REST
 
@@ -46,11 +91,12 @@ apex-api/
   - 500: Erro interno
 - Usar HTTPException do FastAPI para erros
 - Documentar endpoints com docstrings
+- Usar Depends() para injeção de dependências
 
 ### Variáveis de Ambiente
 
-- Todas as configurações devem vir de variáveis de ambiente
-- Usar prefixo APP_ para variáveis da aplicação
+- Usar prefixo DB_ para variáveis de banco de dados
+- Usar PROJECT_NAME, VERSION, DEBUG, HOST, PORT para API
 - Sempre fornecer valores padrão seguros
 - Manter .env.example atualizado
 
@@ -61,25 +107,26 @@ apex-api/
 pip install -r requirements.txt
 
 # Executar em desenvolvimento
-python main.py
+python -m app.main
 
 # Executar com reload automático
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
 ## Endpoints Base
 
 - Documentação Swagger: /docs
 - Documentação ReDoc: /redoc
-- Health check: /
+- Health check: /health
+- API v1: /api/v1/
 
 ## Diretrizes para Desenvolvimento
 
 1. Sempre validar dados de entrada com Pydantic
-2. Tratar exceções de forma apropriada
+2. Tratar exceções de forma apropriada com logging
 3. Manter os controllers organizados por domínio
 4. Escrever mensagens de erro em português
-5. Usar async/await quando houver operações I/O
+5. Usar ConfigDict(from_attributes=True) para schemas de resposta
 6. Manter as dependências atualizadas no requirements.txt
 
 ## Regras de Commit
@@ -113,13 +160,13 @@ uvicorn main:app --reload
 ### Exemplos
 
 ```
-feat(items): Adicionar endpoint de busca por nome
+feat(ordem-servico): Adicionar endpoint de busca avançada
 
-[feature/busca-items] - Implementar busca de items por nome com filtro parcial e paginação nos resultados
+[feature/busca-avancada] - Implementar busca com filtros dinâmicos por empresa, cliente, consultor e período
 ```
 
 ```
-fix(auth): Corrigir validação de token expirado
+fix(database): Corrigir search_path no pool de conexões
 
-[fix/token-expiracao] - Ajustar verificação de expiração do token JWT para considerar timezone do servidor
+[fix/search-path] - Ajustar configuração do search_path para usar o schema os_schema corretamente
 ```
