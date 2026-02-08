@@ -1,0 +1,125 @@
+# Apex API - Cursor Rules
+
+## Sobre o Projeto
+
+Este é um projeto de API REST construído com FastAPI em Python. O objetivo é fornecer endpoints para gerenciamento de recursos.
+
+## Stack Tecnológica
+
+- **Linguagem**: Python 3.10+
+- **Framework**: FastAPI
+- **Servidor**: Uvicorn
+- **Validação**: Pydantic
+- **Variáveis de ambiente**: python-dotenv
+
+## Estrutura do Projeto
+
+```
+apex-api/
+├── main.py              # Aplicação principal e controllers
+├── requirements.txt     # Dependências do projeto
+├── .env                 # Variáveis de ambiente (não versionado)
+├── .env.example         # Template de variáveis de ambiente
+└── README.md            # Documentação do projeto
+```
+
+## Padrões e Convenções
+
+### Código Python
+
+- Usar type hints em todas as funções e métodos
+- Seguir PEP 8 para estilo de código
+- Usar Pydantic BaseModel para validação de dados
+- Preferir f-strings para formatação de strings
+- Usar snake_case para variáveis e funções
+- Usar PascalCase para classes
+
+### API REST
+
+- Usar verbos HTTP corretos (GET, POST, PUT, DELETE)
+- Retornar status codes apropriados:
+  - 200: Sucesso
+  - 201: Criado
+  - 204: Sem conteúdo (DELETE)
+  - 400: Bad Request
+  - 404: Não encontrado
+  - 500: Erro interno
+- Usar HTTPException do FastAPI para erros
+- Documentar endpoints com docstrings
+
+### Variáveis de Ambiente
+
+- Todas as configurações devem vir de variáveis de ambiente
+- Usar prefixo APP_ para variáveis da aplicação
+- Sempre fornecer valores padrão seguros
+- Manter .env.example atualizado
+
+## Comandos Úteis
+
+```bash
+# Instalar dependências
+pip install -r requirements.txt
+
+# Executar em desenvolvimento
+python main.py
+
+# Executar com reload automático
+uvicorn main:app --reload
+```
+
+## Endpoints Base
+
+- Documentação Swagger: /docs
+- Documentação ReDoc: /redoc
+- Health check: /
+
+## Diretrizes para Desenvolvimento
+
+1. Sempre validar dados de entrada com Pydantic
+2. Tratar exceções de forma apropriada
+3. Manter os controllers organizados por domínio
+4. Escrever mensagens de erro em português
+5. Usar async/await quando houver operações I/O
+6. Manter as dependências atualizadas no requirements.txt
+
+## Regras de Commit
+
+### Formato
+
+```
+<tipo>(<escopo>): <descrição curta>
+
+[nome-da-branch] - <descrição longa>
+```
+
+### Tipos de Commit (Semântico)
+
+- `feat`: Nova funcionalidade
+- `fix`: Correção de bug
+- `docs`: Alteração em documentação
+- `style`: Formatação, ponto e vírgula, etc (sem mudança de código)
+- `refactor`: Refatoração de código
+- `test`: Adição ou correção de testes
+- `chore`: Tarefas de manutenção, configs, dependências
+
+### Regras Obrigatórias
+
+1. **Descrição curta**: Máximo 72 caracteres
+2. **Descrição longa**: Máximo 320 caracteres
+3. **Modo verbal**: Sempre usar imperativo (Adicionar, Corrigir, Atualizar)
+4. **Branch**: Iniciar descrição longa com [nome-da-branch] -
+5. **Idioma**: Português
+
+### Exemplos
+
+```
+feat(items): Adicionar endpoint de busca por nome
+
+[feature/busca-items] - Implementar busca de items por nome com filtro parcial e paginação nos resultados
+```
+
+```
+fix(auth): Corrigir validação de token expirado
+
+[fix/token-expiracao] - Ajustar verificação de expiração do token JWT para considerar timezone do servidor
+```
