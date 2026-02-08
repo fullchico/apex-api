@@ -19,6 +19,7 @@ from app.core.database import (
     init_connection_pool,
     test_connection,
 )
+from app.api.v1.endpoints import upload
 from app.repositories.ordem_servico_repo import OrdemServicoRepository
 from app.schemas.ordem_servico import (
     Estatisticas,
@@ -74,6 +75,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Incluir routers
+app.include_router(upload.router, prefix=settings.API_V1_STR)
+
 repo = OrdemServicoRepository()
 
 
@@ -100,6 +104,55 @@ def health_check():
     if not status["orm"] or not status["raw"]:
         raise HTTPException(status_code=503, detail=status)
     return {"status": "healthy", "connections": status}
+
+
+@app.get("/debug/count", tags=["Debug"])
+def debug_count(conn=Depends(get_raw_connection_dependency)):
+    """Conta registros em todas as tabelas."""
+    cursor = conn.cursor()
+    try:
+        counts = {}
+        tabelas = ["empresa", "cliente", "veiculo", "funcionario", "ordem_servico", "financeiro_os", "item_os", "servico_os", "garantia_os"]
+        
+        for tabela in tabelas:
+            cursor.execute(f"SELECT COUNT(*) FROM os_schema.{tabela}")
+            counts[tabela] = cursor.fetchone()[0]
+        
+        return counts
+    finally:
+        cursor.close()
+
+
+@app.get("/debug/amostra", tags=["Debug"])
+def debug_amostra(conn=Depends(get_raw_connection_dependency)):
+    """Mostra amostra de registros de cada tabela."""
+    cursor = conn.cursor()
+    try:
+        resultado = {}
+        
+        # Empresas
+        cursor.execute("SELECT codigo_empresa, nome_completo FROM os_schema.empresa LIMIT 3")
+        resultado["empresas"] = cursor.fetchall()
+        
+        # Clientes
+        cursor.execute("SELECT nome, email FROM os_schema.cliente LIMIT 3")
+        resultado["clientes"] = cursor.fetchall()
+        
+        # Funcionários
+        cursor.execute("SELECT codigo_funcionario, nome_completo FROM os_schema.funcionario LIMIT 3")
+        resultado["funcionarios"] = cursor.fetchall()
+        
+        # Ordens
+        cursor.execute("SELECT numero_os, data_entrada FROM os_schema.ordem_servico LIMIT 3")
+        resultado["ordens"] = cursor.fetchall()
+        
+        # Financeiro
+        cursor.execute("SELECT id_os, valor_total_liquido FROM os_schema.financeiro_os LIMIT 3")
+        resultado["financeiro"] = cursor.fetchall()
+        
+        return resultado
+    finally:
+        cursor.close()
 
 
 # =============================================================================

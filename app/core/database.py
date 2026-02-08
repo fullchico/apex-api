@@ -95,24 +95,43 @@ def get_raw_connection() -> Generator[psycopg2.extensions.connection, None, None
     """
     Context manager para obter conexão raw do pool.
     Configura search_path e gerencia commit/rollback.
+    
+    IMPORTANTE: A transação deve ser commitada explicitamente pelo código que usa a conexão.
     """
     if connection_pool is None:
         raise RuntimeError("Pool de conexões não inicializado")
 
     conn = connection_pool.getconn()
+    
+    logger.info(f"🔵 Conexão obtida do pool")
+    
     try:
+        # Garantir que não está em autocommit
+        conn.autocommit = False
+        
         cursor = conn.cursor()
         cursor.execute(f"SET search_path TO {settings.DB_SCHEMA}, public")
         cursor.close()
         conn.commit()
+        
+        logger.info("🔵 Search path configurado. Entregando conexão ao código...")
+        
         yield conn
-        conn.commit()
+        
+        # NÃO fazer commit aqui - o código que usa a conexão é responsável pelo commit
+        logger.info(f"🔵 Conexão retornada do código (após yield)")
+        
     except Exception as e:
-        conn.rollback()
-        logger.error(f"Erro na conexão raw: {e}")
+        logger.error(f"🔴 Exceção capturada no context manager! Tipo: {type(e).__name__}")
+        if not conn.closed:
+            logger.error(f"🔴 Executando ROLLBACK devido a exceção...")
+            conn.rollback()
+            logger.error(f"🔴 ROLLBACK concluído. Erro: {e}")
         raise
     finally:
-        connection_pool.putconn(conn)
+        logger.info(f"🔵 Finally: Devolvendo conexão ao pool (closed={conn.closed})")
+        if connection_pool and not conn.closed:
+            connection_pool.putconn(conn)
 
 
 def get_raw_connection_dependency() -> Generator[psycopg2.extensions.connection, None, None]:

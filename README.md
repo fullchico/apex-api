@@ -140,3 +140,35 @@ O schema `os_schema` contém as seguintes tabelas:
 - `servico_os` - Serviços/mão de obra da OS
 - `financeiro_os` - Totalizadores financeiros
 - `garantia_os` - Dados de garantia
+
+## Upload de CSV
+
+### Endpoint
+```
+POST /api/v1/upload-csv
+```
+
+### Formato do Arquivo
+- **Encoding:** UTF-8
+- **Separador:** Vírgula (,)
+- **Tamanho máximo:** 50MB
+- **Estrutura:**
+  - Linha 1-2: Headers (ignorados)
+  - Linha 3: Nomes das colunas
+  - Linha 4+: Dados
+
+### Performance
+- **5851 linhas** em **~1.30s**
+- **Velocidade:** ~3.326 linhas/segundo
+- **Método:** Bulk insert com psycopg2
+
+### Dados Importados
+- ✅ Empresas
+- ✅ Clientes  
+- ✅ Veículos
+- ✅ Funcionários (Consultores)
+- ✅ Ordens de Serviço
+- ✅ Financeiro (totalizadores)
+
+### Documentação Completa
+Veja [MAPEAMENTO_CSV.md](MAPEAMENTO_CSV.md) para detalhes do mapeamento completo de todas as colunas.
