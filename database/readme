@@ -1,8 +1,0 @@
-detalhes de como connectar ao banco de dados usando o docker compose
-
-Host: localhost
-Port: 5432
-Database: oficina_os
-User: postgres
-Password: postgres123
-Schema: os_schema

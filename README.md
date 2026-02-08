@@ -2,6 +2,24 @@
 
 API REST para gestão de Ordens de Serviço Automotivo construída com FastAPI e PostgreSQL.
 
+---
+
+## 🚀 Início Rápido
+
+```bash
+# Setup completo em 3 comandos
+make setup          # 1. Subir banco + criar tabelas
+uvicorn app.main:app --reload  # 2. Iniciar API
+# 3. Upload CSV via http://127.0.0.1:8000/docs
+```
+
+**Novo aqui?** 
+- 📖 [GUIA_RAPIDO.md](GUIA_RAPIDO.md) - Setup passo a passo
+- ⚡ [COMANDOS.md](COMANDOS.md) - Referência rápida de comandos
+- 🐳 [database/COMANDOS_DOCKER.md](database/COMANDOS_DOCKER.md) - Comandos Docker
+
+---
+
 ## Requisitos
 
 - Python 3.10+
@@ -64,10 +82,26 @@ uvicorn app.main:app --reload
 
 ## Documentação
 
+### 📖 Guias Disponíveis
+
+- **[GUIA_RAPIDO.md](GUIA_RAPIDO.md)** - Setup completo em minutos
+- **[MAPEAMENTO_CSV.md](MAPEAMENTO_CSV.md)** - Mapeamento completo CSV → Banco
+- **[DEBUG.md](DEBUG.md)** - Guia de troubleshooting
+- **[database/README.md](database/README.md)** - Comandos Docker/PostgreSQL
+- **[database/COMANDOS_DOCKER.md](database/COMANDOS_DOCKER.md)** - Referência rápida Docker
+
+### 🌐 Documentação da API
+
 Após iniciar o servidor, acesse:
 
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+- **Health Check:** http://localhost:8000/health
+
+### 🐛 Endpoints de Debug
+
+- **Contagem:** http://localhost:8000/debug/count
+- **Amostra:** http://localhost:8000/debug/amostra
 
 ## Estrutura do Projeto
 
